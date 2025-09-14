@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reloj / Power Mind Crossfit</title>
+  <style>
+    :root{--bg:#000000;--card:#0A0A0A;--accent:#E02121;--muted:#D9D9D9}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071029 0%,#0b1220 100%);color:#e6eef8}
+    .wrap{max-width:920px;margin:28px auto;padding:20px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border-radius:14px;padding:18px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h1{margin:0;font-size:20px}
+    .main{display:grid;grid-template-columns:1fr 380px;gap:16px;margin-top:14px}
+    .display{background:rgba(255,255,255,0.02);border-radius:12px;padding:22px;text-align:center}
+    .time{font-size:82px;line-height:1;font-weight:700;letter-spacing:1px}
+    .mode-info{margin-top:8px;color:var(--muted)}
+    .controls{display:flex;gap:8px;justify-content:center;margin-top:14px}
+    button{border:0;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;background:#111827;color:#fff}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    button.primary{background:var(--accent);box-shadow:0 6px 18px rgba(255,122,24,0.16)}
+    .panel{display:flex;flex-direction:column;gap:12px}
+    label{font-size:13px;color:var(--muted)}
+    input[type=number],select,input[type=text]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .row{display:flex;gap:8px}
+    .small{font-size:13px;color:var(--muted)}
+    .preset-list{display:flex;gap:8px;flex-wrap:wrap}
+    .preset{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);cursor:pointer}
+    .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+    .progress > b{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffb380);width:0%}
+    footer{margin-top:12px;color:var(--muted);font-size:13px;text-align:center}
+    @media(max-width:880px){.main{grid-template-columns:1fr}.time{font-size:56px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <h1>Power Mind CrossFit — Timer online</h1>
+        <div class="small">Atajos: <strong>Espacio</strong>=Start/Pause · <strong>R</strong>=Reset · <strong>N</strong>=Siguiente</div>
+      </header>
+
+      <div class="main">
+        <div>
+          <div class="display">
+            <div id="display-time" class="time">00:00</div>
+            <div id="display-sub" class="mode-info">Modo: <strong id="mode-name">Tabata</strong> · Ronda <span id="round">0</span>/<span id="total-rounds">0</span></div>
+            <div class="progress" style="margin-top:12px"><b id="prog"></b></div>
+            <div class="controls">
+              <button id="start" class="primary">Start</button>
+              <button id="pause" class="ghost">Pause</button>
+              <button id="reset" class="ghost">Reset</button>
+            </div>
+            <div style="margin-top:10px;color:var(--muted);font-size:13px">Siguiente: <span id="next-label">—</span></div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="ghost" id="preset-tabata">Tabata</button>
+            <button class="ghost" id="preset-emom">EMOM</button>
+            <button class="ghost" id="preset-amrap">AMRAP</button>
+            <button class="ghost" id="preset-interval">Interval</button>
+            <button class="ghost" id="preset-for-time">For Time</button>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div>
+            <label>Modo</label>
+            <select id="mode">
+              <option value="tabata">Tabata (20/10 x8)</option>
+              <option value="emom">EMOM (cada minuto)</option>
+              <option value="amrap">AMRAP (count-up)</option>
+              <option value="interval">Intervalo (work/rest)</option>
+              <option value="fortime">For Time / Countdown</option>
+              <option value="stopwatch">Cronómetro</option>
+            </select>
+          </div>
+
+          <div id="params">
+            <!-- dynamic inputs go here -->
+          </div>
+
+          <div>
+            <label>Presets rápidos</label>
+            <div class="preset-list">
+              <div class="preset" data-load="tabata">Tabata</div>
+              <div class="preset" data-load="20-10-8">20/10 x8</div>
+              <div class="preset" data-load="emom-10">EMOM 10'</div>
+              <div class="preset" data-load="amrap-12">AMRAP 12'</div>
+              <div class="preset" data-load="interval-60-30-10">60/30 x10</div>
+            </div>
+          </div>
+
+          <div>
+            <label>Sonido</label>
+            <div class="row">
+              <button id="beep-test" class="ghost">Probar beep</button>
+              <label style="align-self:center" class="small"><input id="sound-toggle" type="checkbox" checked> Activar</label>
+            </div>
+          </div>
+
+          <div>
+            <label></label>
+            <div class="small"></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer>Diseñado por Power Mind Crossfit. Todos los derechos reservados.</footer>
+    </div>
+  </div>
+
+<script>
+// --- Timer engine ---
+const display = document.getElementById('display-time');
+const modeName = document.getElementById('mode-name');
+const modeSelect = document.getElementById('mode');
+const params = document.getElementById('params');
+const startBtn = document.getElementById('start');
+const pauseBtn = document.getElementById('pause');
+const resetBtn = document.getElementById('reset');
+const prog = document.getElementById('prog');
+const roundEl = document.getElementById('round');
+const totalRoundsEl = document.getElementById('total-rounds');
+const nextLabel = document.getElementById('next-label');
+const soundToggle = document.getElementById('sound-toggle');
+let timerInterval=null;
+let state={running:false,mode:'tabata',startTS:0,pausedAt:0,currentSeconds:0,round:0,totalRounds:0,phase:'work'};
+
+// Audio beep
+const audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+function beep(freq=880,ms=120){if(!soundToggle.checked) return;const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.value=0.2;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+ms/1000);setTimeout(()=>o.stop(),ms+20);}
+
+// helpers
+function fmt(s){s=Math.max(0,Math.round(s));const mm=Math.floor(s/60);const ss=s%60;return `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`}
+
+function updateDisplay(sec){display.textContent=fmt(sec);} 
+
+// mode param renderers
+function renderParams(){const m=modeSelect.value;modeName.textContent = modeSelect.options[modeSelect.selectedIndex].text;params.innerHTML='';
+ if(m==='tabata'){
+   params.innerHTML=`<label>Trabajo (s)</label><input id="p-work" type="number" value="20" min="1">
+   <label>Descanso (s)</label><input id="p-rest" type="number" value="10" min="1">
+   <label>Rondas</label><input id="p-rounds" type="number" value="8" min="1">`;
+ }
+ else if(m==='emom'){
+   params.innerHTML=`<label>Duración total (min)</label><input id="p-mins" type="number" value="10" min="1">
+   <label>Segundos de trabajo por minuto (opcional)</label><input id="p-worksec" type="number" value="0" min="0" max="59">`;
+ }
+ else if(m==='amrap'){
+   params.innerHTML=`<label>Duración total (min)</label><input id="p-mins" type="number" value="12" min="1">
+   <label>Contador de rondas manual (botón)</label><div style="margin-top:6px"><button id="add-round" class="ghost">Añadir ronda</button><button id="sub-round" class="ghost">Quitar</button></div>`;
+ }
+ else if(m==='interval'){
+   params.innerHTML=`<label>Trabajo (s)</label><input id="p-work" type="number" value="60" min="1">
+   <label>Descanso (s)</label><input id="p-rest" type="number" value="30" min="0">
+   <label>Rondas</label><input id="p-rounds" type="number" value="10" min="1">`;
+ }
+ else if(m==='fortime'){
+   params.innerHTML=`<label>Cuenta atrás total (mm:ss)</label><div class="row"><input id="p-mins" type="number" value="10" min="0" style="width:60%"><input id="p-secs" type="number" value="0" min="0" max="59" style="width:40%"></div>`;
+ }
+ else if(m==='stopwatch'){
+   params.innerHTML=`<label>Modo cronómetro (Cuenta arriba)</label><div class="small">Start para iniciar. Marca vueltas con el botón Start si quieres.</div>`;
+ }
+ // attach extra handlers
+ attachParamHandlers();
+}
+
+function attachParamHandlers(){const add = document.getElementById('add-round'); if(add){add.onclick=()=>{state.round++;roundEl.textContent=state.round}};const sub=document.getElementById('sub-round'); if(sub){sub.onclick=()=>{state.round=Math.max(0,state.round-1);roundEl.textContent=state.round}}}
+
+modeSelect.onchange=()=>{state.mode=modeSelect.value;renderParams();reset();}
+renderParams();
+
+// Preset buttons
+function loadPreset(key){if(key==='tabata'){modeSelect.value='tabata';state.mode='tabata';renderParams();document.getElementById('p-work').value=20;document.getElementById('p-rest').value=10;document.getElementById('p-rounds').value=8}
+if(key==='emom-10'){modeSelect.value='emom';state.mode='emom';renderParams();document.getElementById('p-mins').value=10}
+if(key==='amrap-12'){modeSelect.value='amrap';state.mode='amrap';renderParams();document.getElementById('p-mins').value=12}
+if(key==='interval-60-30-10'){modeSelect.value='interval';state.mode='interval';renderParams();document.getElementById('p-work').value=60;document.getElementById('p-rest').value=30;document.getElementById('p-rounds').value=10}
+}
+document.querySelectorAll('.preset').forEach(p=>p.onclick=()=>loadPreset(p.dataset.load));
+
+// preset quick buttons
+['tabata','emom','amrap','interval','fortime'].forEach(id=>{const el=document.getElementById('preset-'+id);if(el)el.onclick=()=>{modeSelect.value=id;state.mode=id;renderParams();reset();}})
+
+// core start/pause/reset
+startBtn.onclick=startTimer;pauseBtn.onclick=pauseTimer;resetBtn.onclick=reset;
+
+function startTimer(){if(state.running) return; if(audioCtx.state==='suspended') audioCtx.resume(); state.running=true; if(!state.startTS){state.startTS=Date.now();}
+ if(state.mode==='amrap' && !state.totalRounds){state.totalRounds=0}
+ timerInterval = setInterval(tick,100);
+}
+function pauseTimer(){if(!state.running) return;state.running=false;clearInterval(timerInterval);timerInterval=null;}
+function reset(){pauseTimer();state={running:false,mode:modeSelect.value,startTS:0,pausedAt:0,currentSeconds:0,round:0,totalRounds:0,phase:'work'};updateUI();}
+
+function tick(){const m=state.mode;
+ if(m==='tabata') runTabata();
+ else if(m==='interval') runInterval();
+ else if(m==='emom') runEMOM();
+ else if(m==='amrap') runAMRAP();
+ else if(m==='fortime') runForTime();
+ else if(m==='stopwatch') runStopwatch();
+}
+
+// Mode implementations
+function runTabata(){const work=Number(document.getElementById('p-work').value);const rest=Number(document.getElementById('p-rest').value);const rounds=Number(document.getElementById('p-rounds').value);
+ if(!state.phase) state.phase='work'; if(!state._secInPhase) state._secInPhase = (state.phase==='work'?work:rest);
+ if(state._phaseStart===undefined) state._phaseStart=Date.now();
+ const elapsed = Math.floor((Date.now()-state._phaseStart)/1000);
+ const remaining = Math.max(0, (state.phase==='work'?work:rest) - elapsed);
+ updateDisplay(remaining);
+ const total = (work+rest)*rounds - (state.round*(work+rest) + (state.phase==='rest'?rest-elapsed:0));
+ const elapsedTotal = Math.max(0,(work+rest)*rounds - total);
+ prog.style.width = `${Math.min(100,Math.round((elapsedTotal/((work+rest)*rounds))*100))}%`;
+ roundEl.textContent = Math.min(rounds, state.round+ (state.phase==='work' && elapsed<work?1:0)); totalRoundsEl.textContent = rounds;
+ nextLabel.textContent = state.phase==='work'?`Descanso ${rest}s`:`Trabajo ${work}s`;
+ if(elapsed>= (state.phase==='work'?work:rest)){
+   // switch phase
+   state._phaseStart = Date.now();
+   if(state.phase==='work'){state.phase='rest'; beep(1400,80);} else {state.phase='work'; state.round++; beep(1000,120)}
+ }
+ if(state.round>=rounds){updateDisplay(0);beep(600,500);pauseTimer();}
+}
+
+function runInterval(){const work=Number(document.getElementById('p-work').value);const rest=Number(document.getElementById('p-rest').value);const rounds=Number(document.getElementById('p-rounds').value);
+ if(state._curRound===undefined) state._curRound=0;
+ if(state._phaseStart===undefined) state._phaseStart=Date.now();
+ const phaseLen = (state.phase==='work'?work:rest);
+ const elapsed = Math.floor((Date.now()-state._phaseStart)/1000);
+ const remaining = Math.max(0, phaseLen - elapsed);
+ updateDisplay(remaining);
+ prog.style.width = `${Math.min(100,Math.round(((state._curRound*(work+rest) + (phaseLen-elapsed))/(rounds*(work+rest)))*100))}%`;
+ roundEl.textContent = state._curRound+1; totalRoundsEl.textContent=rounds;
+ nextLabel.textContent = state.phase==='work'?`Descanso ${rest}s`:`Trabajo ${work}s`;
+ if(elapsed>=phaseLen){state._phaseStart=Date.now(); if(state.phase==='work'){state.phase='rest'; beep(1000,100);} else {state.phase='work'; state._curRound++; beep(900,120)} }
+ if(state._curRound>=rounds){updateDisplay(0);beep(600,500);pauseTimer();}
+}
+
+function runEMOM(){const mins=Number(document.getElementById('p-mins').value);const worksec=Number(document.getElementById('p-worksec')?document.getElementById('p-worksec').value:0);
+ const totalSec = mins*60; if(!state._start) state._start=Date.now(); const elapsed = Math.floor((Date.now()-state._start)/1000); const remaining = Math.max(0,totalSec - elapsed);
+ // determine seconds into current minute
+ const intoMinute = elapsed % 60; const inWork = worksec>0 && intoMinute < worksec;
+ updateDisplay(remaining);
+ prog.style.width = `${Math.min(100,Math.round((elapsed/totalSec)*100))}%`;
+ roundEl.textContent = Math.floor(elapsed/60)+1; totalRoundsEl.textContent = mins;
+ nextLabel.textContent = inWork?`Trabajo (${worksec}s)`:`Siguiente minuto`;
+ // beep at start of every minute
+ if(state._lastMinute!==Math.floor(elapsed/60)){state._lastMinute=Math.floor(elapsed/60);beep(1200,120)}
+ if(remaining<=0){beep(600,600);pauseTimer();}
+}
+
+function runAMRAP(){const mins=Number(document.getElementById('p-mins').value);const total = mins*60; if(!state._start) state._start=Date.now(); const elapsed = Math.floor((Date.now()-state._start)/1000); updateDisplay(elapsed); prog.style.width = `${Math.min(100,Math.round((elapsed/total)*100))}%`;
+ roundEl.textContent = state.round; totalRoundsEl.textContent = ''+Math.ceil(total/10);
+ nextLabel.textContent = 'Añade rondas manualmente'; if(elapsed>=total){beep(600,600);pauseTimer();}
+}
+
+function runForTime(){const mins=Number(document.getElementById('p-mins').value);const secs=Number(document.getElementById('p-secs').value);const total = mins*60 + secs; if(!state._start) state._start=Date.now(); const elapsed = Math.floor((Date.now()-state._start)/1000); const remaining = Math.max(0,total - elapsed); updateDisplay(remaining); prog.style.width = `${Math.min(100,Math.round(((total-remaining)/total)*100))}%`; nextLabel.textContent = 'Cuenta atrás'; if(remaining<=0){beep(600,600);pauseTimer();}
+}
+
+function runStopwatch(){if(!state._start) state._start=Date.now(); const elapsed = Math.floor((Date.now()-state._start)/1000); updateDisplay(elapsed); prog.style.width = '0%'; nextLabel.textContent='Cronómetro corriendo';}
+
+function updateUI(){updateDisplay(0);prog.style.width='0%';roundEl.textContent='0';totalRoundsEl.textContent='0';nextLabel.textContent='—'}
+updateUI();
+
+// keyboard
+window.addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault(); if(state.running) pauseTimer(); else startTimer()} if(e.key==='r'||e.key==='R'){reset()} if(e.key==='n'||e.key==='N'){ // next: skip to next phase
+ if(state.mode==='tabata' || state.mode==='interval'){state._phaseStart = Date.now()-9999;}
+ }
+});
+
+// beep test
+document.getElementById('beep-test').onclick=()=>{beep(1000,120)};
+
+// load sample presets
+document.getElementById('preset-tabata').onclick=()=>{loadPreset('tabata')};
+
+// simple save/load for user convenience
+// (not persisted across reloads)
+
+// end
+</script>
+</body>
+</html>
